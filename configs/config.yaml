@@ -1,0 +1,80 @@
+# Configuration for brain-tumor-adaptive-ensemble.
+# CLI arguments (see train.py) override values in this file.
+
+data:
+  # Either set data_dir (auto-detects train/val/test or Training/Testing layouts,
+  # or a single flat folder of class directories) or set the explicit dirs below.
+  data_dir: null            # e.g. /kaggle/input/brain-tumor-mri-dataset
+  train_dir: null
+  val_dir: null
+  test_dir: null
+  image_size: 224
+  num_classes: 4
+  class_names:
+    - glioma
+    - meningioma
+    - notumor
+    - pituitary
+  # Used only when a validation/test split must be created (stratified, fixed seed).
+  val_fraction: 0.15
+  test_fraction: 0.15
+  check_duplicates: true    # exact-duplicate (MD5) audit across splits
+  weighted_sampling: false  # inverse-frequency WeightedRandomSampler for training
+
+augmentation:               # applied to the TRAIN split only, after splitting
+  hflip_prob: 0.5
+  rotation_degrees: 10
+  translate: 0.05
+  scale_min: 0.95
+  scale_max: 1.05
+  brightness: 0.10
+  contrast: 0.10
+
+training:
+  batch_size: 32
+  epochs: 30
+  seed: 42
+  num_workers: 2
+  early_stopping_patience: 8
+  gradient_clip_norm: 1.0
+  label_smoothing: 0.1
+  amp: true
+  deterministic: true
+
+optimizer:                  # AdamW with differential learning rates
+  backbone_lr: 0.0001       # must be lower than fusion/head lr by default
+  fusion_lr: 0.001          # projections + attention fusion
+  head_lr: 0.001
+  weight_decay: 0.01
+
+scheduler:
+  type: cosine
+  warmup_epochs: 2
+  min_lr: 0.0000001
+
+model:
+  projection_dim: 512
+  attention_hidden_dim: 128
+  fusion_dropout: 0.2       # dropout inside each feature projection
+  head_hidden_dim: 256
+  head_dropout: 0.3
+  pretrained: true          # needs internet access to download timm weights
+  backbone_names:
+    densenet: densenet201
+    efficientnet: tf_efficientnetv2_s.in21k_ft_in1k
+    convnext: convnext_tiny
+
+metrics:
+  ece_bins: 15
+
+gradcam:
+  enabled: true
+  samples_per_class: 3      # correctly classified test samples per true class
+  num_misclassified: 6      # misclassified test samples
+
+output:
+  root_dir: outputs
+  checkpoint_dir: checkpoints
+  metrics_dir: metrics
+  plots_dir: plots
+  gradcam_dir: gradcam

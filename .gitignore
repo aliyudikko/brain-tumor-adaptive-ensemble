@@ -1,0 +1,25 @@
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
+.vscode/
+.idea/
+.DS_Store
+
+# Experiment outputs (keep the folder skeleton only)
+outputs/*
+!outputs/checkpoints/
+!outputs/metrics/
+!outputs/plots/
+!outputs/gradcam/
+outputs/checkpoints/*
+outputs/metrics/*
+outputs/plots/*
+outputs/gradcam/*
+!outputs/**/.gitkeep
+
+# Data
+data/
+*.pt
+*.pth
